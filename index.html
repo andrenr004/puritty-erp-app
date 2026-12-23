@@ -31,11 +31,6 @@
   .giro { width:34px; height:34px; border:4px solid #d4dbe5; border-top-color:var(--azul); border-radius:50%; margin:18px auto 0;
           animation:g 0.9s linear infinite; } @keyframes g { to { transform:rotate(360deg); } }
   [hidden] { display:none !important; }
-  /* ERP dentro do app (Android) */
-  body.dentro { display:block; background:#fff; }
-  #quadro { position:fixed; inset:0; width:100%; height:100%; border:0; }
-  #ajuda { position:fixed; right:10px; bottom:10px; z-index:2; background:rgba(31,58,99,.85); color:#fff; border:0; border-radius:16px;
-           padding:6px 12px; font-size:12px; text-decoration:none; }
   small { display:block; margin-top:22px; color:#8a93a0; font-size:12px; }
 </style>
 </head>
@@ -79,7 +74,7 @@
 </div>
 <script>
   var ERP = 'https://script.google.com/macros/s/AKfycbxWmFt_YhMxY37Lm2Xb5ErhI2kHRXcMwu4oLiNvM92ClQS1XCwgOUItDnc2nYQaMgWFKg/exec';
-  document.getElementById('btAbrir').href = /iphone|ipad|ipod/i.test(navigator.userAgent) ? ERP : './?app=1';
+  document.getElementById('btAbrir').href = /android/i.test(navigator.userAgent) ? 'intent://' + ERP.replace(/^https:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end' : ERP;
   document.getElementById('btAbrir2').href = ERP;
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 
@@ -87,18 +82,14 @@
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
   if (app && !ios) {
-    // Android: o ERP fica DENTRO do app. Abrir o endereço direto faz o app do Google Drive capturar o link
-    // ("não foi possível abrir o arquivo"). Se a pessoa não estiver logada no Google, o botão "Entrar no Google" resolve.
-    document.body.className = 'dentro';
-    document.querySelector('.caixa').hidden = true;
-    var f = document.createElement('iframe');
-    f.id = 'quadro'; f.src = ERP; f.allow = 'camera; clipboard-write; geolocation';
-    document.body.appendChild(f);
-    var a = document.createElement('a');
-    a.id = 'ajuda'; a.textContent = 'Não abriu? Entrar no Google';
-    a.href = 'https://accounts.google.com/'; a.target = '_blank'; a.rel = 'noopener';  // entra no Google e volta para o app
-    document.body.appendChild(a);
-    setTimeout(function () { a.style.display = 'none'; }, 20000);
+    // Android: abrir o endereço do ERP direto faz o app do Google Drive capturar o link ("não foi possível abrir o arquivo"),
+    // e com o ERP dentro do app o Google não deixa escolher a conta. Por isso o ERP abre no Chrome, por um link que obriga
+    // o Android a usar o Chrome (não o Drive). Lá o login do Google funciona normal.
+    var chrome = 'intent://' + ERP.replace(/^https:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+    document.getElementById('abrindo').hidden = false;
+    document.getElementById('btAbrir2').href = chrome;
+    document.querySelector('#abrindo p').textContent = 'O ERP abre no Chrome. Se não abrir sozinho, toque no botão abaixo.';
+    setTimeout(function () { location.href = chrome; }, 400);
   } else if (app) {
     // iPhone: abre o ERP direto (no iPhone o ERP não funciona dentro de outra página por causa dos cookies do Safari).
     document.getElementById('abrindo').hidden = false;
