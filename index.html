@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Puritty ERP</title>
+<meta name="theme-color" content="#1f3a63">
+<meta name="description" content="App da Puritty para abrir o ERP no celular.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/favicon.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puritty ERP">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root { --azul:#1f3a63; --cinza:#5b6472; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#f4f6f9;
+         font-family:-apple-system, "Segoe UI", Roboto, Arial, sans-serif; color:#1d2430; }
+  .caixa { width:100%; max-width:420px; padding:28px 22px; text-align:center; }
+  img.logo { width:200px; max-width:60%; margin-bottom:18px; }
+  h1 { font-size:20px; margin:0 0 8px; color:var(--azul); }
+  p { color:var(--cinza); line-height:1.45; margin:8px 0; font-size:15px; }
+  .bt { display:block; width:100%; margin:14px 0 0; padding:14px; border:0; border-radius:10px; font-size:16px; font-weight:600;
+        text-decoration:none; cursor:pointer; }
+  .pri { background:var(--azul); color:#fff; }
+  .sec { background:#fff; color:var(--azul); border:1px solid #c9d1dc; }
+  .passos { text-align:left; background:#fff; border:1px solid #dde3ea; border-radius:10px; padding:12px 16px; margin-top:16px; }
+  .passos ol { margin:6px 0 0; padding-left:20px; } .passos li { margin:6px 0; color:#1d2430; font-size:15px; }
+  .giro { width:34px; height:34px; border:4px solid #d4dbe5; border-top-color:var(--azul); border-radius:50%; margin:18px auto 0;
+          animation:g 0.9s linear infinite; } @keyframes g { to { transform:rotate(360deg); } }
+  [hidden] { display:none !important; }
+  small { display:block; margin-top:22px; color:#8a93a0; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="caixa">
+  <img class="logo" src="icones/logo.png" alt="Puritty">
+
+  <!-- Aberto pelo ícone do app: vai direto para o ERP -->
+  <div id="abrindo" hidden>
+    <h1>Abrindo o ERP…</h1>
+    <div class="giro"></div>
+    <p>Na primeira vez, entre com a sua conta Google cadastrada no ERP.</p>
+    <a class="bt pri" id="btAbrir2" href="#">Abrir o ERP</a>
+  </div>
+
+  <!-- Aberto pelo link: ensina a instalar -->
+  <div id="instalar" hidden>
+    <h1>App Puritty ERP</h1>
+    <p>Instale o app para abrir o ERP direto pelo ícone na tela do celular.</p>
+    <button class="bt pri" id="btInstalar" hidden>Instalar o app</button>
+    <div class="passos" id="passosAndroid" hidden>
+      <b>Android (Chrome)</b>
+      <ol>
+        <li>Toque no menu <b>⋮</b> no canto de cima.</li>
+        <li>Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</li>
+        <li>Confirme. O ícone da Puritty aparece na tela.</li>
+      </ol>
+    </div>
+    <div class="passos" id="passosIos" hidden>
+      <b>iPhone</b>
+      <ol>
+        <li>Abra este link no <b>Safari</b>.</li>
+        <li>Toque no botão <b>Compartilhar</b> (quadrado com seta para cima).</li>
+        <li>Toque em <b>Adicionar à Tela de Início</b> e depois em <b>Adicionar</b>.</li>
+      </ol>
+    </div>
+    <a class="bt sec" id="btAbrir" href="#">Só abrir o ERP agora</a>
+  </div>
+
+  <small>Puritty Soluções Hídricas</small>
+</div>
+<script>
+  var ERP = 'https://script.google.com/macros/s/AKfycbxWmFt_YhMxY37Lm2Xb5ErhI2kHRXcMwu4oLiNvM92ClQS1XCwgOUItDnc2nYQaMgWFKg/exec';
+  document.getElementById('btAbrir').href = ERP;
+  document.getElementById('btAbrir2').href = ERP;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+
+  var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || /[?&]app=1/.test(location.search);
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  if (app) {
+    document.getElementById('abrindo').hidden = false;
+    setTimeout(function () { location.replace(ERP); }, 400);
+  } else {
+    document.getElementById('instalar').hidden = false;
+    document.getElementById(ios ? 'passosIos' : 'passosAndroid').hidden = false;
+    var pedido = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); pedido = e;
+      document.getElementById('btInstalar').hidden = false;
+    });
+    document.getElementById('btInstalar').onclick = function () {
+      if (!pedido) return;
+      pedido.prompt();
+      pedido.userChoice.then(function () { pedido = null; document.getElementById('btInstalar').hidden = true; });
+    };
+    window.addEventListener('appinstalled', function () {
+      document.getElementById('btInstalar').hidden = true;
+      document.querySelector('#instalar p').textContent = 'App instalado! Abra pelo ícone Puritty ERP na tela do celular.';
+    });
+  }
+</script>
+</body>
+</html>
