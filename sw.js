@@ -1,5 +1,5 @@
 // Service worker do app Puritty ERP: guarda só a tela de abertura e os ícones (o ERP em si sempre vem da internet).
-const CACHE = 'puritty-erp-app-v1';
+const CACHE = 'puritty-erp-app-v2';
 const ARQUIVOS = ['./', './index.html', './manifest.webmanifest', './icones/logo.png', './icones/icone-192.png', './icones/favicon.png'];
 
 self.addEventListener('install', (e) => {
